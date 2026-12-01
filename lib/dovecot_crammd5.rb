@@ -19,7 +19,7 @@ module DovecotCrammd5
   def self.str_xor(str, xor)
     ret = ""
     (0..63).each do |i|
-      c = str[i] == nil ? 0 : str.getbyte(i)
+      c = str.getbyte(i) || 0
       ret = ret + (c ^ xor).chr
     end
     return ret
@@ -103,7 +103,10 @@ module DovecotCrammd5
   def self.calc(secret)
     raise ArgumentError unless secret.is_a?(String)
 
-    if secret.length > 64
+    # Dovecot treats the secret as raw bytes (HMAC key), regardless of encoding.
+    secret = secret.b
+
+    if secret.bytesize > 64
       secret = Digest::MD5.digest(secret)
     end
 
